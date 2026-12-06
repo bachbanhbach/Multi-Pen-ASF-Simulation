@@ -2,8 +2,7 @@
 
 Thư mục này lưu trữ các bài báo khoa học (định dạng PDF) và danh mục đầy đủ **31 tài liệu tham khảo** được trích dẫn trong Đồ án Tốt nghiệp:
 
-> *Nghiên cứu và xây dựng hệ thống mô phỏng đa tác tử tích hợp đa mô hình tương tác hỗ trợ cảnh báo lây lan dịch bệnh giữa các chuồng nuôi trên nền tảng điện toán đám mây* — Phạm Gia Bách (UET-VNU).
-
+> *Nghiên cứu và xây dựng hệ thống mô phỏng đa tác tử tích hợp đa mô hình tương tác hỗ trợ cảnh báo lây lan dịch bệnh giữa các chuồng nuôi trên nền tảng điện toán đám mây*
 ---
 
 ## Nhóm 1: Các Bài báo Khoa học Truy cập Mở (Open Access — Có bản PDF chính thức miễn phí)

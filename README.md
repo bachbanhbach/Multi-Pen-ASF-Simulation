@@ -12,7 +12,7 @@
 ## Thông tin Đồ án Tốt nghiệp
 
 - **Tên đề tài:** *Nghiên cứu và xây dựng hệ thống mô phỏng đa tác tử tích hợp đa mô hình tương tác hỗ trợ cảnh báo lây lan dịch bệnh giữa các chuồng nuôi trên nền tảng điện toán đám mây*
-- **Sinh viên thực hiện:** Phạm Gia Bách — Lớp QH-2022-I/CQ-I-CN (K67), ngành Công nghệ Thông tin (Định hướng Mạng máy tính và Truyền thông dữ liệu)
+- **Sinh viên thực hiện:** Phạm Gia Bách — Lớp QH-2022-I/CQ-I-CN.
 - **Giảng viên hướng dẫn:** PGS.TS. Phạm Mạnh Linh
 - **Giảng viên đồng hướng dẫn:** TS. Nguyễn Xuân Trường
 - **Đơn vị đào tạo:** Khoa Công nghệ Thông tin, Trường Đại học Công nghệ — Đại học Quốc gia Hà Nội (UET-VNU)
@@ -116,13 +116,19 @@ pip install -r requirements.txt
 
 ### 3.5. Bước 4 — Cấu hình đường dẫn GAMA cho bộ script Headless
 
-Mở tệp `experiments/gama_runner.py` (dòng 19) và kiểm tra hằng số `DEFAULT_GAMA_ROOT` khớp với thư mục cài đặt GAMA trên máy của bạn:
+Bạn có thể chỉ định thư mục cài đặt GAMA bằng biến môi trường `GAMA_ROOT` (khuyên dùng, không cần sửa mã nguồn):
 
-```python
-DEFAULT_GAMA_ROOT = Path(r"D:\GAMA Desktop\Gama")
+```powershell
+# Windows (PowerShell)
+$env:GAMA_ROOT = "D:\GAMA Desktop\Gama"
+```
+```bash
+# Linux / macOS
+export GAMA_ROOT="/opt/gama-platform"
 ```
 
-*(Thư mục này cần chứa tệp `GAMA.ini`, thư mục `plugins/`, `headless/configuration/` và `jdk/bin/java.exe`.)*
+Hoặc chỉnh trực tiếp giá trị mặc định của `DEFAULT_GAMA_ROOT` trong tệp `experiments/gama_runner.py` (dòng 20).
+*(Thư mục này cần chứa tệp `GAMA.ini`, thư mục `plugins/`, `headless/configuration/` và `jdk/bin/java`.)*
 
 ---
 
@@ -196,13 +202,11 @@ python experiments/run_supplementary_exp.py --hpc 6
 
 #### Bước 4 — Phân tích thống kê và xuất bảng số liệu / biểu đồ 300 DPI
 ```bash
-# Xuất các bảng thống kê chuẩn & 4 hình chính (Fig 5..8)
-python experiments/analyze_experiments.py
-
-# Xuất báo cáo đầy đủ (kèm bản đồ nhiệt không gian EXP-02, EXP-04B và chiến lược B4)
+# Tổng hợp đầy đủ toàn bộ bảng thống kê (EXP-02, EXP-03, EXP-04, EXP-04B, EXP-05) và xuất biểu đồ 300 DPI
 python experiments/analyze_thesis_full.py
 ```
-- **Đầu ra:** Toàn bộ bảng CSV (`experiments/paper_outputs/tables/`), báo cáo Markdown (`thesis_results_summary.md`, `thesis_full_metrics_report.md`) và biểu đồ 300 DPI (`experiments/paper_outputs/figures/`).
+- **Đầu ra:** 5 bảng CSV tổng hợp (`experiments/paper_outputs/tables/`), báo cáo tổng hợp duy nhất (`experiments/paper_outputs/thesis_full_metrics_report.md`) và toàn bộ 7 biểu đồ 300 DPI (`experiments/paper_outputs/figures/`).
+- *(Lưu ý: Dữ liệu CSV thô theo từng seed chạy trong `experiments/results/EXP*/csv/` được loại trừ khỏi Git qua `.gitignore`; xem thêm [experiments/results/README.md](experiments/results/README.md).)*
 
 ---
 

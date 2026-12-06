@@ -8,6 +8,7 @@ deadlocks, with automatic resume (skips already-completed `_summary.csv` runs) a
 
 from __future__ import annotations
 
+import os
 import shutil
 import subprocess
 import time
@@ -16,7 +17,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from typing import Any
 
-DEFAULT_GAMA_ROOT = Path(r"D:\GAMA Desktop\Gama")
+DEFAULT_GAMA_ROOT = Path(os.environ.get("GAMA_ROOT", r"D:\GAMA Desktop\Gama"))
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_MODEL_PATH = REPO_ROOT / "src" / "models" / "two-layer-farm.gaml"
 DEFAULT_EXPERIMENT = "TwoLayerFarmHeadless"
@@ -139,7 +140,12 @@ def _run_single_jvm_shard(
     if not launchers:
         raise FileNotFoundError(f"GAMA launcher jar not found in {gama_root / 'plugins'}")
     launcher_jar = launchers[0]
-    java_exe = gama_root / "jdk" / "bin" / "java.exe"
+    java_exe = gama_root / "jdk" / "bin" / ("java.exe" if os.name == "nt" else "java")
+    if not java_exe.exists():
+        sys_java = shutil.which("java")
+        if not sys_java:
+            raise FileNotFoundError(f"Java binary not found in {java_exe} or system PATH")
+        java_exe = Path(sys_java)
     ini_args = _read_gama_ini_args(gama_root)
     install_uri = "file:/" + str(gama_root.resolve()).replace("\\", "/") + "/"
 

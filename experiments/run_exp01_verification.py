@@ -30,6 +30,7 @@ from __future__ import annotations
 import argparse
 import csv
 import math
+import shutil
 import statistics
 from pathlib import Path
 from typing import Any
@@ -542,6 +543,10 @@ def main() -> None:
     fig.savefig(plot_path, dpi=300)
     plt.close(fig)
 
+    paper_fig_dir = REPO_ROOT / "experiments" / "paper_outputs" / "figures"
+    paper_fig_dir.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(plot_path, paper_fig_dir / plot_path.name)
+
     # ==================== WRITE MARKDOWN VERIFICATION REPORT ====================
     report_lines.extend([
         "## Summary Verification Matrix",
@@ -556,7 +561,7 @@ def main() -> None:
         f"| **T5** | Time-Step Invariance ($\\Delta t \\in \\{{1, 15, 60\\}}$ min, $R={reps}$) | Day-15 AR means: 1m=`{statistics.mean(dt_day15_far[1]):.1f}%`, 15m=`{statistics.mean(dt_day15_far[15]):.1f}%`, 60m=`{statistics.mean(dt_day15_far[60]):.1f}%` (KW `p={p_far_15:.4f}`); Day-45 FAR `p={p_far_45:.4f}`, T_sec `p={p_tsec:.4f}` | **{'PASS' if t5_pass else 'FAIL'}** |",
         f"| **T6** | Multi-Index Outbreak Syntax (`\"1, 10\"`, ZeroTx & Dual-Row Wall) | ZeroTx: label=`{sorted(t6a_labels)[0]}`, init_pens=`{sorted(t6a_init_cnts)[0]}`, ever_pigs=`{sorted(t6a_ever_pigs)[0]}`, spread=`{t6a_spread}`; WallOnly: mean pens=`{t6b_mean_pens:.2f}/10` (Row1 wall=`{t6b_row1_wall}`, Row2 wall=`{t6b_row2_wall}`, max sec_wall=`{t6b_max_src_pens_wall}/8`, HMIR=`{t6b_max_hmir:.1f}%`) | **{'PASS' if t6_pass else 'FAIL'}** |",
         "",
-        f"Verification figure saved to: `{plot_path}`",
+        f"Verification figure saved to: `experiments/results/EXP01/{plot_path.name}` (copied to `experiments/paper_outputs/figures/{plot_path.name}`).",
     ])
 
     report_path = OUT_ROOT / "exp01_verification_report.md"

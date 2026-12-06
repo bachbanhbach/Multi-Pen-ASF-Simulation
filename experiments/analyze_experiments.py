@@ -835,7 +835,7 @@ def main() -> None:
     md_parts = [
         "# Phase 2 Experimental Results — Statistical Tables (Table 5–8) & Figures (Fig. 5–8)",
         "",
-        "> Toàn bộ số liệu dưới đây được tổng hợp trực tiếp từ các lượt chạy thực nghiệm trên mô hình `two-layer-farm.gaml` đã kiểm chứng ở Pha 1 (không có bất kỳ số liệu ước đoán hay bịa đặt nào).",
+        "> Tổng hợp thống kê phi tham số từ các tệp CSV đầu ra của mô hình `two-layer-farm.gaml` (sau khi kiểm chứng ở EXP-01).",
         "",
         "## Table 5 — EXP-02: Human Movement & Disinfection Compliance Impact (RQ1 & RQ2, 20 Pens, 60 Days)",
         f"- **Kruskal–Wallis across 5 movement policies (c_bio=0):** $H = {s2['kw_modes_H']:.2f}$, $p {'<' if s2['kw_modes_p'] < 0.0001 else '='} {fmt_p(s2['kw_modes_p']).lstrip('<')}$",
@@ -857,10 +857,10 @@ def main() -> None:
         rows_to_md(t8),
         "",
         "## Exported Publication Figures (300 DPI)",
-        f"- **Fig. 5:** `{FIG_DIR / 'fig5_epidemic_curves_exp02_exp05.png'}`",
-        f"- **Fig. 6:** `{FIG_DIR / 'fig6_pathway_attribution_exp03.png'}`",
-        f"- **Fig. 7:** `{FIG_DIR / 'fig7_lhs_prcc_sensitivity_exp04.png'}`",
-        f"- **Fig. 8:** `{FIG_DIR / 'fig8_biosecurity_interventions_exp05.png'}`",
+        "- **Fig. 5:** `experiments/paper_outputs/figures/fig5_epidemic_curves_exp02_exp05.png`",
+        "- **Fig. 6:** `experiments/paper_outputs/figures/fig6_pathway_attribution_exp03.png`",
+        "- **Fig. 7:** `experiments/paper_outputs/figures/fig7_lhs_prcc_sensitivity_exp04.png`",
+        "- **Fig. 8:** `experiments/paper_outputs/figures/fig8_biosecurity_interventions_exp05.png`",
     ]
 
     summary_md = PAPER_OUT / "thesis_results_summary.md"

@@ -15,8 +15,8 @@ including:
   - EXP-05: Full 10 strategies covering B0..B6 (including B4 MoveRestrict + Disinf), with IR %,
     MR %, Epidemic Duration Reduction (EDR %), Number of Interventions, CER, and LHS Robustness.
 
-Copies all 300-DPI figures directly into both `experiments/paper_outputs/figures/` and
-`d:/agent-simulations/Thesis_MultiPen_ASF_Overleaf/figures/`.
+Exports all 300-DPI figures to `experiments/paper_outputs/figures/` (and optionally syncs to a
+sibling Overleaf thesis folder or `THESIS_FIG_DIR` environment variable if present).
 """
 
 from __future__ import annotations
@@ -24,6 +24,7 @@ from __future__ import annotations
 import csv
 import json
 import math
+import os
 import shutil
 from pathlib import Path
 from typing import Any
@@ -40,6 +41,7 @@ from analyze_experiments import (
     PARAM_PRETTY,
     RESULTS_ROOT,
     TAB_DIR,
+    analyze_exp03,
     benjamini_hochberg_fdr,
     bootstrap_ci,
     cliffs_delta,
@@ -54,8 +56,10 @@ from analyze_experiments import (
     rows_to_md,
     write_csv_table,
 )
+from gama_runner import REPO_ROOT
 
-THESIS_FIG_DIR = Path("d:/agent-simulations/Thesis_MultiPen_ASF_Overleaf/figures")
+_ENV_THESIS_FIG = os.environ.get("THESIS_FIG_DIR")
+THESIS_FIG_DIR = Path(_ENV_THESIS_FIG) if _ENV_THESIS_FIG else (REPO_ROOT.parent / "Thesis_MultiPen_ASF_Overleaf" / "figures")
 
 
 def safe_kruskal(*groups: np.ndarray) -> tuple[float, float]:
@@ -663,37 +667,44 @@ def plot_fig5_updated(exp02_daily: dict[str, dict[str, np.ndarray]], exp05_daily
 def main() -> None:
     FIG_DIR.mkdir(parents=True, exist_ok=True)
     TAB_DIR.mkdir(parents=True, exist_ok=True)
-    THESIS_FIG_DIR.mkdir(parents=True, exist_ok=True)
 
     t5, exp02_daily, s2 = analyze_exp02_full()
+    t6 = analyze_exp03()
     t7 = analyze_exp04_full()
     t7b, s4b = analyze_exp04b()
     t8, exp05_daily, s5 = analyze_exp05_full()
     plot_fig5_updated(exp02_daily, exp05_daily)
 
-    # Copy all publication figures to Overleaf thesis/figures/
-    for fname in [
-        "fig_spatial_spread_exp02.png",
-        "fig5_epidemic_curves_exp02_exp05.png",
-        "fig6_pathway_attribution_exp03.png",
-        "fig7_lhs_prcc_sensitivity_exp04.png",
-        "fig7b_exp04b_risk_factors.png",
-        "fig8_biosecurity_interventions_exp05.png",
-    ]:
-        src = FIG_DIR / fname
-        if src.exists():
-            shutil.copy2(src, THESIS_FIG_DIR / fname)
+    # Optionally copy publication figures to sibling Overleaf thesis folder if present on this machine
+    synced_thesis = False
+    if THESIS_FIG_DIR.parent.exists():
+        THESIS_FIG_DIR.mkdir(parents=True, exist_ok=True)
+        for fname in [
+            "fig_spatial_spread_exp02.png",
+            "fig5_epidemic_curves_exp02_exp05.png",
+            "fig6_pathway_attribution_exp03.png",
+            "fig7_lhs_prcc_sensitivity_exp04.png",
+            "fig7b_exp04b_risk_factors.png",
+            "fig8_biosecurity_interventions_exp05.png",
+        ]:
+            src = FIG_DIR / fname
+            if src.exists():
+                shutil.copy2(src, THESIS_FIG_DIR / fname)
+        synced_thesis = True
 
     md_parts = [
-        "# Complete Thesis Metrics Report (All Docx Nhóm A, B, D + EXP-04B + EXP-05 B4)",
+        "# Complete Experimental Metrics Report (EXP-02, EXP-03, EXP-04, EXP-04B & EXP-05)",
         "",
-        f"## EXP-02 Full Table (Kruskal-Wallis H={s2['kw_H']:.2f}, p={fmt_p(s2['kw_p'])})",
+        f"## EXP-02: Human Movement & Disinfection Compliance (Kruskal-Wallis H={s2['kw_H']:.2f}, p={fmt_p(s2['kw_p'])})",
         rows_to_md(t5),
         "",
-        "## EXP-04 Full PRCC Table (Including Epidemic Duration & T_sec)",
+        "## EXP-03: Transmission Pathway Ablation & Causal Attribution (10 & 25 Pens, 60 Days)",
+        rows_to_md(t6),
+        "",
+        "## EXP-04: Global Sensitivity Analysis — Full LHS-PRCC Table (25 Pens, 60 Days)",
         rows_to_md(t7),
         "",
-        "## EXP-04B Operational & Structural Risk Factors",
+        "## EXP-04B: Operational & Structural Risk Factors (30 CRN Replicates)",
         f"- KW Stocking Density: H={s4b['kw_dens'][0]:.2f}, p={fmt_p(s4b['kw_dens'][1])}",
         f"- KW Visit Frequency: H={s4b['kw_freq'][0]:.2f}, p={fmt_p(s4b['kw_freq'][1])}",
         f"- KW Visit Duration: H={s4b['kw_dur'][0]:.2f}, p={fmt_p(s4b['kw_dur'][1])}",
@@ -703,12 +714,22 @@ def main() -> None:
         "",
         rows_to_md(t7b),
         "",
-        f"## EXP-05 Full 10 Strategies B0..B6 (Friedman Q={s5['fried_Q']:.2f}, p={fmt_p(s5['fried_p'])})",
+        f"## EXP-05: Full 10 Biosecurity & PLF-DFI Strategies B0..B6 (Friedman Q={s5['fried_Q']:.2f}, p={fmt_p(s5['fried_p'])})",
         rows_to_md(t8),
+        "",
+        "## Exported 300-DPI Figures",
+        "- `experiments/paper_outputs/figures/exp01_verification_plot.png` *(exported by `run_exp01_verification.py`)*",
+        "- `experiments/paper_outputs/figures/fig_spatial_spread_exp02.png`",
+        "- `experiments/paper_outputs/figures/fig5_epidemic_curves_exp02_exp05.png`",
+        "- `experiments/paper_outputs/figures/fig6_pathway_attribution_exp03.png`",
+        "- `experiments/paper_outputs/figures/fig7_lhs_prcc_sensitivity_exp04.png`",
+        "- `experiments/paper_outputs/figures/fig7b_exp04b_risk_factors.png`",
+        "- `experiments/paper_outputs/figures/fig8_biosecurity_interventions_exp05.png`",
     ]
     out_md = PAPER_OUT / "thesis_full_metrics_report.md"
     out_md.write_text("\n".join(md_parts), encoding="utf-8")
-    print(f"=== FULL THESIS ANALYSIS COMPLETE ===\nReport: {out_md}\nSynced figures to: {THESIS_FIG_DIR}")
+    sync_msg = f"\nSynced figures to: {THESIS_FIG_DIR}" if synced_thesis else ""
+    print(f"=== FULL THESIS ANALYSIS COMPLETE ===\nReport: {out_md}\nFigures dir: {FIG_DIR}\nTables dir: {TAB_DIR}{sync_msg}")
 
 
 if __name__ == "__main__":

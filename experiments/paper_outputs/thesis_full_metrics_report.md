@@ -1,6 +1,6 @@
-# Complete Thesis Metrics Report (All Docx Nhóm A, B, D + EXP-04B + EXP-05 B4)
+# Complete Experimental Metrics Report (EXP-02, EXP-03, EXP-04, EXP-04B & EXP-05)
 
-## EXP-02 Full Table (Kruskal-Wallis H=141.50, p=<0.0001)
+## EXP-02: Human Movement & Disinfection Compliance (Kruskal-Wallis H=141.50, p=<0.0001)
 | Scenario | Infected_Pens_Mean_SD | Infected_Pens_95CI | FAR_Mean_SD | FAR_95CI | Sec_Pigs_Mean_SD | Peak_Prev_Mean_SD | T_sec_Med_IQR | T_50_Med_IQR_Pct | Epi_Dur_Med_IQR | Visits_Mean | InterPen_Moves_Mean | HMIR_Mean_SD | Cross_Pen_Med_IQR | TRV_Mean | Realized_Comp_pct | Wilcoxon_p_Holm | Cliffs_Delta |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | S0: Không có người (No-Human) | 25.0 ± 0.0 | [25.0, 25.0] | 25.0 ± 0.0 | [25.0, 25.0] | 99.0 ± 0.0 | 8.2 ± 1.3 | 1.31 (0.61–3.34) | Không đạt (0%) | 36.0 (34.0–37.0) | 0 | 0 | 0.0 ± 0.0 | 58 (56–61) | 0.000 | 0.0 | Reference | +0.000 |
@@ -13,7 +13,21 @@
 | S5c: Khử trùng c_bio=0,75 | 52.8 ± 11.7 | [48.5, 56.7] | 49.1 ± 9.7 | [45.4, 52.3] | 195.3 ± 39.0 | 9.8 ± 1.8 | 1.35 (0.51–3.08) | 45.5 (43.0--50.2) [87%] | 60.0 (60.0–60.0) | 2400 | 2398 | 8.7 ± 9.4 | 114 (103–122) | 0.006 | 75.0 | <0.0001 | +0.900 |
 | S5d: Khử trùng c_bio=0,95 | 35.0 ± 11.8 | [30.8, 39.3] | 33.6 ± 10.9 | [29.8, 37.6] | 133.4 ± 43.7 | 8.8 ± 1.1 | 1.19 (0.51–2.49) | 49.0 (46.0--52.0) [30%] | 40.0 (36.0–60.0) | 2400 | 2398 | 1.9 ± 4.4 | 62 (54–99) | 0.002 | 94.9 | 0.0009 | +0.433 |
 
-## EXP-04 Full PRCC Table (Including Epidemic Duration & T_sec)
+## EXP-03: Transmission Pathway Ablation & Causal Attribution (10 & 25 Pens, 60 Days)
+| Farm_Scale_Pens | Ablation_Config | Infected_Pens_Mean_SD | FAR_Mean_SD | Pig_Direct_pct | Pig_Wall_pct | Pig_Farmer_pct | Pig_Env_pct | Pen_Index_Wall_pct | Pen_Index_Farmer_pct | Pen_Index_Env_pct |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 10 | P1_DirectOnly | 10.0 ± 0.0 | 10.0 ± 0.0 | 100.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 |
+| 10 | P2_Direct_Wall | 50.0 ± 0.0 | 50.0 ± 0.0 | 41.3 ± 6.0 | 58.7 ± 6.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 100.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 |
+| 10 | P3_Direct_Human | 37.0 ± 24.1 | 31.9 ± 20.8 | 92.8 ± 17.8 | 0.0 ± 0.0 | 3.9 ± 2.9 | 0.0 ± 0.0 | 0.0 ± 0.0 | 100.0 ± 0.0 | 0.0 ± 0.0 |
+| 10 | P4_Direct_Wall_Human | 100.0 ± 0.0 | 99.8 ± 0.8 | 44.4 ± 4.2 | 53.2 ± 4.6 | 2.5 ± 1.1 | 0.0 ± 0.0 | 74.8 ± 11.3 | 25.2 ± 11.3 | 0.0 ± 0.0 |
+| 10 | P5_Full_4Pathways | 100.0 ± 0.0 | 100.0 ± 0.0 | 41.7 ± 4.2 | 50.7 ± 4.8 | 2.3 ± 1.2 | 5.3 ± 1.6 | 61.1 ± 11.6 | 15.9 ± 13.3 | 23.0 ± 10.9 |
+| 25 | P1_DirectOnly | 4.0 ± 0.0 | 4.0 ± 0.0 | 100.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 |
+| 25 | P2_Direct_Wall | 20.0 ± 0.0 | 20.0 ± 0.0 | 40.2 ± 5.1 | 59.8 ± 5.1 | 0.0 ± 0.0 | 0.0 ± 0.0 | 100.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 |
+| 25 | P3_Direct_Human | 20.5 ± 12.9 | 16.5 ± 9.9 | 95.0 ± 2.8 | 0.0 ± 0.0 | 5.0 ± 2.8 | 0.0 ± 0.0 | 0.0 ± 0.0 | 100.0 ± 0.0 | 0.0 ± 0.0 |
+| 25 | P4_Direct_Wall_Human | 62.9 ± 16.3 | 55.6 ± 14.3 | 44.4 ± 5.1 | 52.5 ± 5.1 | 3.1 ± 1.0 | 0.0 ± 0.0 | 66.9 ± 10.6 | 33.1 ± 10.6 | 0.0 ± 0.0 |
+| 25 | P5_Full_4Pathways | 84.7 ± 10.7 | 75.0 ± 10.2 | 43.3 ± 2.8 | 47.2 ± 2.9 | 3.3 ± 1.3 | 6.2 ± 1.4 | 52.0 ± 9.0 | 22.3 ± 8.4 | 25.7 ± 8.6 |
+
+## EXP-04: Global Sensitivity Analysis — Full LHS-PRCC Table (25 Pens, 60 Days)
 | Rank | Parameter | PRCC_InfPens | pFDR_InfPens | PRCC_FAR | pFDR_FAR | PRCC_EpiDur | pFDR_EpiDur | PRCC_Tsec | pFDR_Tsec | PRCC_HMIR | pFDR_HMIR |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | biosecurity_compliance | -0.9007 | <0.0001 | -0.8957 | <0.0001 | -0.2991 | 0.0285 | +0.0922 | 0.8812 | -0.8079 | <0.0001 |
@@ -28,7 +42,7 @@
 | 10 | mean_infectious_days | +0.0705 | 0.5598 | +0.0904 | 0.4362 | +0.1359 | 0.3168 | +0.0269 | 0.8812 | +0.0373 | 0.7995 |
 | 11 | case_fatality_rate | +0.0107 | 0.9200 | -0.0089 | 0.9338 | -0.0900 | 0.5487 | -0.0016 | 0.9884 | -0.0082 | 0.9390 |
 
-## EXP-04B Operational & Structural Risk Factors
+## EXP-04B: Operational & Structural Risk Factors (30 CRN Replicates)
 - KW Stocking Density: H=0.39, p=0.8208
 - KW Visit Frequency: H=49.20, p=<0.0001
 - KW Visit Duration: H=35.03, p=<0.0001
@@ -54,7 +68,7 @@
 | Quy mô trại (c=0,50): 25 chuồng (500 con) | 56.5 ± 9.2 | [53.3, 59.7] | 14.1 ± 2.3 | 50.1 ± 8.8 | 9.0 ± 1.8 | 51.0 (46.2--52.8) [73%] | 60.0 (60.0–60.0) | 15.9 ± 8.4 |
 | Quy mô trại (c=0,50): 40 chuồng (800 con) | 34.2 ± 4.3 | [32.7, 35.7] | 13.7 ± 1.7 | 31.0 ± 4.5 | 5.4 ± 1.2 | Không đạt (0%) | 60.0 (60.0–60.0) | 16.6 ± 8.6 |
 
-## EXP-05 Full 10 Strategies B0..B6 (Friedman Q=244.64, p=<0.0001)
+## EXP-05: Full 10 Biosecurity & PLF-DFI Strategies B0..B6 (Friedman Q=244.64, p=<0.0001)
 | Strategy | Num_Int | Rel_Cost | Infected_Pens_Mean_SD | Infected_Pens_95CI | FAR_Mean_SD | Dead_Mean_SD | Epi_Dur_Med_IQR | Containment_Leq5_pct | IR_pct | MR_pct | EDR_pct | Pigs_Saved | First_Detect_Med | CER | LHS_Robust_pct | Wilcoxon_p_Holm | Cliffs_Delta |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | B0: Không can thiệp (Uncontrolled) | 0 | 0.0 | 100.0 ± 0.0 | [100.0, 100.0] | 100.0 ± 0.0 | 473.8 ± 5.4 | 57.0 (54.0–59.8) | 0.0 | 0.0 | 0.0 | +0.0 | 0.0 | N/A | — | 0.0 | Reference | +0.000 |
@@ -67,3 +81,12 @@
 | B5b: Cách ly sớm PLF-DFI | 1 | 3.0 | 90.3 ± 23.0 | [81.2, 97.2] | 85.2 ± 23.3 | 346.1 ± 107.8 | 60.0 (60.0–60.0) | 6.7 | 14.8 | 26.9 | -4.0 | 127.7 | 8.0 (7.0–9.0) | 42.6 | — | <0.0001 | -0.867 |
 | B6a: Tổ hợp chuẩn (Zone+Disinf+Mort) | 3 | 5.5 | 23.1 ± 8.0 | [20.7, 26.1] | 22.7 ± 7.0 | 105.8 ± 27.7 | 38.0 (36.0–41.8) | 86.7 | 77.3 | 77.7 | +27.7 | 368.0 | 10.0 (9.0–11.0) | 66.9 | 97.5 | <0.0001 | -1.000 |
 | B6b: Tổ hợp thông minh (Zone+Disinf+PLF) | 3 | 6.5 | 22.0 ± 6.1 | [20.0, 24.7] | 22.0 ± 6.0 | 101.9 ± 24.5 | 40.5 (39.0–43.0) | 90.0 | 78.0 | 78.5 | +24.5 | 371.8 | 8.0 (6.0–9.8) | 57.2 | 100.0 | <0.0001 | -1.000 |
+
+## Exported 300-DPI Figures
+- `experiments/paper_outputs/figures/exp01_verification_plot.png` *(exported by `run_exp01_verification.py`)*
+- `experiments/paper_outputs/figures/fig_spatial_spread_exp02.png`
+- `experiments/paper_outputs/figures/fig5_epidemic_curves_exp02_exp05.png`
+- `experiments/paper_outputs/figures/fig6_pathway_attribution_exp03.png`
+- `experiments/paper_outputs/figures/fig7_lhs_prcc_sensitivity_exp04.png`
+- `experiments/paper_outputs/figures/fig7b_exp04b_risk_factors.png`
+- `experiments/paper_outputs/figures/fig8_biosecurity_interventions_exp05.png`

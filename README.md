@@ -87,8 +87,8 @@ Repository được tổ chức gọn gàng theo chuẩn quy định của Trư�
 ### 3.2. Bước 1 — Tải mã nguồn về máy
 
 ```bash
-git clone https://github.com/bachbanhbach/multi-pen-asf-abm-simulation.git
-cd multi-pen-asf-abm-simulation
+git clone https://github.com/bachbanhbach/Multi-Pen-ASF-Simulation.git
+cd Multi-Pen-ASF-Simulation
 ```
 
 ### 3.3. Bước 2 — Cài đặt GAMA Platform
@@ -222,7 +222,7 @@ sudo systemctl enable --now docker
 
 sudo mkdir -p /opt/gama-models
 sudo chown $USER:$USER /opt/gama-models
-git clone https://github.com/bachbanhbach/multi-pen-asf-abm-simulation.git /opt/gama-models/asf-simulation
+git clone https://github.com/bachbanhbach/Multi-Pen-ASF-Simulation.git /opt/gama-models/asf-simulation
 ```
 
 #### Bước 2 — Chế độ A: Khởi chạy GAMA Headless Server qua WebSocket (cổng 6868)

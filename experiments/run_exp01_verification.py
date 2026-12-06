@@ -6,10 +6,10 @@ Verifies all 5 mandatory scientific criteria from Section 6 (EXP-01) & Section 8
     - beta_within = beta_between = beta_env = p_drop = 0 -> 0 secondary infections, S+E+I+R+D == N every day.
   Test 2 (Perfect Disinfection Boundary):
     - c_bio = 1.0, eta_disinf = 1.0 (wall & env OFF, human ON) -> 100% disinfection compliance, 0 human cross-pen spread.
-  Test 3A (Markovian Single-Pen ODE SEIR-D Alignment — Baseline 0):
+  Test 3A (Markovian Single-Pen ODE SEIR Alignment — Baseline 0):
     - Single pen of 100 pigs (or 200 pigs) with exponential waiting times (k=1), alpha_D=0, wall/human/env OFF.
-    - Compares ensemble mean SEIR-D trajectories against exact scipy.integrate.solve_ivp ODE solution (RMSE & MAE).
-  Test 3B (Realistic ASF Single-Pen Plausibility — 20 Pigs, Erlang-16):
+    - Compares ensemble mean SEIR (R=Recovered, Rm=Removed) trajectories against exact scipy.integrate.solve_ivp ODE solution (RMSE & MAE).
+  Test 3B (Realistic ASF Single-Pen Plausibility — 20 Pigs, Integer-Shape Gamma k=16):
     - Verifies empirical Generation-1 R0 in [2.8, 5.0] (Guinat et al., 2016; Nielsen et al., 2017),
       peak timing, CFR ~ 0.95, and 365-day post-recovery immunity (0 waning within 60 days).
   Test 4 (Same-Row Slatted-Wall Wave & Zero Cross-Row Leak):
@@ -122,7 +122,7 @@ def solve_seird_ode(
     cfr: float,
     sim_days: int,
 ) -> dict[str, np.ndarray]:
-    """Deterministic frequency-dependent SEIR-D ODE (Baseline 0)."""
+    """Deterministic frequency-dependent SEIR (R=Recovered, Rm=Removed) ODE (Baseline 0)."""
     sigma = 1.0 / t_e
     gamma = 1.0 / t_i
 
@@ -251,8 +251,8 @@ def main() -> None:
         sims.append({"id": sim_id, "seed": s, "final_step": steps_for(60, 15), "params": p})
         sim_id += 1
 
-    # --- Test 3A: Single-pen Markovian ODE SEIR-D verification (N=200, I0=5, exponential waiting times) ---
-    # Using N=200, I0=5 minimizes stochastic extinction so ensemble mean converges tightly to ODE SEIR-D.
+    # --- Test 3A: Single-pen Markovian ODE SEIR verification (N=200, I0=5, exponential waiting times) ---
+    # Using N=200, I0=5 minimizes stochastic extinction so ensemble mean converges tightly to ODE SEIR.
     for s in seeds_ode:
         p = base_params(
             "EXP01_T3A_ODE_Markov",
@@ -280,7 +280,7 @@ def main() -> None:
         sims.append({"id": sim_id, "seed": s, "final_step": steps_for(60, 15), "params": p})
         sim_id += 1
 
-    # --- Test 3B: Realistic ASF Single-Pen Plausibility (N=20, I0=1, Erlang-16, CFR=0.95) ---
+    # --- Test 3B: Realistic ASF Single-Pen Plausibility (N=20, I0=1, Integer-Shape Gamma k=16, CFR=0.95) ---
     for s in seeds_plaus:
         p = base_params("EXP01_T3B_SinglePen_ASF", s, num_pens=1, pens_per_row=1, pigs_per_pen=20, sim_days=60, epi_step_minutes=15)
         p.update({
@@ -399,7 +399,7 @@ def main() -> None:
     t2_min_comp = min(float(r["realized_disinf_compliance_pct"]) for r in t2_sum)
     t2_pass = (t2_max_sec_pens == 0) and (t2_max_farmer_inf == 0) and (t2_min_comp >= 99.9)
 
-    # --- T3A ODE SEIR-D Analysis ---
+    # --- T3A ODE SEIR Analysis ---
     t3a_daily = read_daily_ensemble("EXP01_T3A_ODE_Markov", seeds_ode, 60)
     ode = solve_seird_ode(n_total=200, i0=5, beta_w=1.05, t_e=4.0, t_i=5.0, cfr=0.80, sim_days=60)
     ode_rmse = {}
@@ -493,18 +493,21 @@ def main() -> None:
     # ==================== GENERATE VERIFICATION FIGURE (300 DPI) ====================
     fig, axes = plt.subplots(1, 3, figsize=(16.5, 4.8), dpi=300)
 
-    # Panel A: ABM Ensemble vs Deterministic ODE SEIR-D
+    # Panel A: ABM Ensemble vs Deterministic ODE SEIR (R=Recovered, Rm=Removed)
     ax = axes[0]
     days = ode["day"]
     colors = {"S": "#2563eb", "E": "#f59e0b", "I": "#dc2626", "R": "#16a34a", "D": "#475569"}
+    labels_map = {"S": "ABM S", "E": "ABM E", "I": "ABM I", "R": "ABM R", "D": "ABM $R_m$"}
     for comp in ["S", "E", "I", "R", "D"]:
         mean_c = t3a_daily[comp].mean(axis=0)
         p05 = np.percentile(t3a_daily[comp], 5, axis=0)
         p95 = np.percentile(t3a_daily[comp], 95, axis=0)
         ax.fill_between(days, p05, p95, color=colors[comp], alpha=0.14)
-        ax.plot(days, mean_c, color=colors[comp], lw=2.0, label=f"ABM {comp}")
+        ax.plot(days, mean_c, color=colors[comp], lw=2.0, label=labels_map[comp])
         ax.plot(days, ode[comp], color=colors[comp], lw=1.4, ls="--", alpha=0.85)
-    ax.set_title(f"(A) ABM Mean vs ODE SEIR-D (N=200, max NRMSE={t3a_norm_rmse_pct:.2f}%)", fontsize=10, fontweight="bold")
+    ax.plot([], [], color="#111827", lw=2.0, ls="-", label="Solid: ABM Mean")
+    ax.plot([], [], color="#111827", lw=1.5, ls="--", label="Dashed: ODE SEIR")
+    ax.set_title(f"(A) ABM Mean vs ODE SEIR (N=200, max NRMSE={t3a_norm_rmse_pct:.2f}%)", fontsize=10, fontweight="bold")
     ax.set_xlabel("Simulation Day")
     ax.set_ylabel("Number of Pigs")
     ax.legend(ncol=2, fontsize=8, frameon=True)
@@ -545,10 +548,10 @@ def main() -> None:
         "",
         "| Test ID | Verification Criterion | Quantitative Result | Pass / Fail |",
         "|---|---|---|---|",
-        f"| **T1** | Zero-Transmission & Conservation ($S+E+I+R+D \\equiv N$) | Max conservation error = `{t1_cons_err:.0f}`, Secondary pigs = `{t1_max_sec_pigs}`, Secondary pens = `{t1_max_sec_pens}` | **{'PASS' if t1_pass else 'FAIL'}** |",
+        f"| **T1** | Zero-Transmission & Conservation ($S+E+I+R+R_m \\equiv N$) | Max conservation error = `{t1_cons_err:.0f}`, Secondary pigs = `{t1_max_sec_pigs}`, Secondary pens = `{t1_max_sec_pens}` | **{'PASS' if t1_pass else 'FAIL'}** |",
         f"| **T2** | Perfect Disinfection ($c_{{bio}}=1, \\eta=1$, Human ON) | Realized compliance = `{t2_min_comp:.1f}%`, Farmer infections = `{t2_max_farmer_inf}`, Secondary pens = `{t2_max_sec_pens}` | **{'PASS' if t2_pass else 'FAIL'}** |",
-        f"| **T3A** | Markovian Single-Pen ABM vs ODE SEIR-D ($N=200, R={reps}$) | Max NRMSE = `{t3a_norm_rmse_pct:.2f}%` (S:{ode_rmse['S']:.2f}, E:{ode_rmse['E']:.2f}, I:{ode_rmse['I']:.2f}, R:{ode_rmse['R']:.2f}, D:{ode_rmse['D']:.2f}), 365d immunity waning errors = `{r_waning_violations}` | **{'PASS' if t3a_pass else 'FAIL'}** |",
-        f"| **T3B** | Realistic ASF Single-Pen (20 pigs, Erlang-16, $R={reps}$) | Mean Empirical $R_0$ = `{mean_r0:.2f}` (target `[2.8, 5.0]`), Mean FAR = `{statistics.mean(far_3b):.1f}%`, Peak Day = `{statistics.mean(peak_days_3b):.1f}`, Realized CFR = `{realized_cfr_3b:.1f}%` | **{'PASS' if t3b_pass else 'FAIL'}** |",
+        f"| **T3A** | Markovian Single-Pen ABM vs ODE SEIR ($N=200, R={reps}$) | Max NRMSE = `{t3a_norm_rmse_pct:.2f}%` (S:{ode_rmse['S']/2.0:.2f}%, E:{ode_rmse['E']/2.0:.2f}%, I:{ode_rmse['I']/2.0:.2f}%, R:{ode_rmse['R']/2.0:.2f}%, Rm:{ode_rmse['D']/2.0:.2f}%), 365d immunity waning errors = `{r_waning_violations}` | **{'PASS' if t3a_pass else 'FAIL'}** |",
+        f"| **T3B** | Realistic ASF Single-Pen (20 pigs, Gamma k=16, $R={reps}$) | Mean Empirical $R_0$ = `{mean_r0:.2f}` (target `[2.8, 5.0]`), Mean FAR = `{statistics.mean(far_3b):.1f}%`, Peak Day = `{statistics.mean(peak_days_3b):.1f}`, Realized CFR = `{realized_cfr_3b:.1f}%` | **{'PASS' if t3b_pass else 'FAIL'}** |",
         f"| **T4** | Slatted-Wall Spatial Wave & Zero Cross-Row Leak (2×5 grid) | Row-1 infected pens mean = `{t4_mean_pens:.2f}` (max `{t4_max_pens}/5`), Row-2 leaks = `{row2_leaks}` | **{'PASS' if t4_pass else 'FAIL'}** |",
         f"| **T5** | Time-Step Invariance ($\\Delta t \\in \\{{1, 15, 60\\}}$ min, $R={reps}$) | Day-15 AR means: 1m=`{statistics.mean(dt_day15_far[1]):.1f}%`, 15m=`{statistics.mean(dt_day15_far[15]):.1f}%`, 60m=`{statistics.mean(dt_day15_far[60]):.1f}%` (KW `p={p_far_15:.4f}`); Day-45 FAR `p={p_far_45:.4f}`, T_sec `p={p_tsec:.4f}` | **{'PASS' if t5_pass else 'FAIL'}** |",
         f"| **T6** | Multi-Index Outbreak Syntax (`\"1, 10\"`, ZeroTx & Dual-Row Wall) | ZeroTx: label=`{sorted(t6a_labels)[0]}`, init_pens=`{sorted(t6a_init_cnts)[0]}`, ever_pigs=`{sorted(t6a_ever_pigs)[0]}`, spread=`{t6a_spread}`; WallOnly: mean pens=`{t6b_mean_pens:.2f}/10` (Row1 wall=`{t6b_row1_wall}`, Row2 wall=`{t6b_row2_wall}`, max sec_wall=`{t6b_max_src_pens_wall}/8`, HMIR=`{t6b_max_hmir:.1f}%`) | **{'PASS' if t6_pass else 'FAIL'}** |",

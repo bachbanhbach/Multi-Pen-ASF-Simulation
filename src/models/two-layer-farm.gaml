@@ -11,10 +11,10 @@
  *                            structured feeding shifts, movement policies (none/serpentine/random/zoned/biosecurity_ordered),
  *                            mechanical decay (lambda_f), and disinfection compliance/efficacy (c_bio, eta_disinf)
  *      - Pathway 4 (env):    Pen-level environmental/trough viral reservoir (env_load in [0, 1]) with shedding & exponential decay
- *   2. ASF SEIR-D Biology (Guinat et al., 2016; Nielsen et al., 2017; Olesen et al., 2017):
- *      - S (0) -> E (1, latent ~4d, non-infectious) -> I (2, infectious ~5d) -> D (4, CFR u ~0.95) / R (3, immune 365 days)
+ *   2. ASF SEIR Biology (Guinat et al., 2016; Nielsen et al., 2017; Olesen et al., 2017):
+ *      - S (0) -> E (1, latent ~4d, non-infectious) -> I (2, infectious ~5d) -> R (3, Recovered, immune 365 days) / Rm (4, Removed/Dead, CFR u ~0.95)
  *      - Exact 1-year (365-day) post-recovery immunity verified with livestock domain experts
- *      - Supports Erlang/Gamma waiting times (realistic ASF) and Exponential waiting times (exact ODE benchmark in EXP-01)
+ *      - Supports integer-shape Gamma(k, mean/k) waiting times (realistic ASF) and Exponential waiting times (k=1, exact ODE benchmark in EXP-01)
  *   3. Precision Livestock Farming (PLF) Syndromic Early Detection & Biosecurity Containment:
  *      - Links individual feed-intake (DFI) drop during clinical/prodromal ASF (Nguyen-Ba et al., 2020; Pham & Le, 2024)
  *        to pen-level anomaly detection ("plf_dfi") vs clinical death detection ("mortality"), triggering pen isolation.
@@ -76,9 +76,9 @@ global {
 	float beta_between <- 0.46;              // Adjacent slatted-wall transmission rate (day^-1; Guinat 2016; Ssematimba 2022)
 	float beta_env <- 0.12;                  // Pen environmental/trough transmission rate at env_load=1 (day^-1)
 	float mean_latent_days <- 4.0;           // Mean latent duration E->I (days; Guinat 2016)
-	float mean_infectious_days <- 5.0;       // Mean infectious duration I->D/R (days; Guinat 2016; Olesen 2017)
-	int latent_shape_k <- 16;                // Erlang shape k=16 -> SD ~1.0 day for mean 4d
-	int infectious_shape_k <- 16;            // Erlang shape k=16 -> SD ~1.25 day for mean 5d
+	float mean_infectious_days <- 5.0;       // Mean infectious duration I->R/Rm (days; Guinat 2016; Olesen 2017)
+	int latent_shape_k <- 16;                // Integer-shape Gamma(k=16, mean/16) -> SD ~1.0 day for mean 4d
+	int infectious_shape_k <- 16;            // Integer-shape Gamma(k=16, mean/16) -> SD ~1.25 day for mean 5d
 	bool exponential_waiting_times <- false; // Set true ONLY for Markovian ODE benchmark in EXP-01 (k=1)
 	float case_fatality_rate <- 0.95;        // Virulent ASFV case fatality rate u (Guinat 2016; Olesen 2017)
 	float immunity_days <- 365.0;            // 1-year (365-day) post-recovery immunity (advisor & livestock experts)
@@ -186,11 +186,11 @@ global {
 
 	// ==================== MATHEMATICAL SAMPLING HELPERS ====================
 	/**
-	 * Exact Erlang(k, mean = mean_days) sampler in minutes.
+	 * Exact integer-shape Gamma(shape = k, scale = mean_days / k) sampler in minutes.
 	 * k = 1 produces exact Exponential(1/mean_days) matching Markovian ODE SEIR.
-	 * k = 16 produces Gamma-like ASF duration with SD = mean_days / 4 (Guinat et al., 2016).
+	 * k = 16 produces realistic ASF duration with SD = mean_days / 4 (Wearing et al., 2005; Guinat et al., 2016).
 	 */
-	float sample_erlang_minutes (float mean_days, int k_shape) {
+	float sample_gamma_int_minutes (float mean_days, int k_shape) {
 		int k <- max(1, k_shape);
 		float scale_days <- max(0.05, mean_days) / float(k);
 		float sum_days <- 0.0;
@@ -634,7 +634,7 @@ global {
 					if (is_index_pig) {
 						seir <- 2; // Seeded directly as Infectious (I) at Day 0 (Guinat et al. seeder protocol)
 						infect_time <- 0.0;
-						target_infect_minutes <- myself.sample_erlang_minutes(mean_infectious_days, inf_k);
+						target_infect_minutes <- myself.sample_gamma_int_minutes(mean_infectious_days, inf_k);
 						ever_infected <- true;
 						infection_source <- "index";
 						source_pen_id <- pen_id;
@@ -781,7 +781,7 @@ global {
 
 		victim.seir <- 1;
 		victim.expose_time <- 0.0;
-		victim.target_expose_minutes <- sample_erlang_minutes(mean_latent_days, lat_k);
+		victim.target_expose_minutes <- sample_gamma_int_minutes(mean_latent_days, lat_k);
 		victim.expose_count_per_day <- victim.expose_count_per_day + 1;
 		victim.ever_infected <- true;
 		victim.just_exposed <- true;
@@ -859,7 +859,7 @@ global {
 	 *   Step A: Snapshot current pen infectious fractions (I + alpha_D * D_unremoved) / N_eff
 	 *   Step B: Update pen environmental reservoir (exponential decay + shedding)
 	 *   Step C: Competing-risks transmission across direct + wall + env pathways (zero order bias)
-	 *   Step D: Advance SEIR-D timers & transitions (E->I, I->D/R, R->S after 365d, carcass removal)
+	 *   Step D: Advance SEIR timers & transitions (E->I, I->R/Rm, R->S after 365d, carcass removal)
 	 *   Step E: Natural between-shift decay of Farmer fomite load
 	 *   Step F: Refresh pen & farm KPI snapshots
 	 */
@@ -980,7 +980,7 @@ global {
 					seir <- 2;
 					expose_time <- 0.0;
 					infect_time <- 0.0;
-					target_infect_minutes <- myself.sample_erlang_minutes(mean_infectious_days, inf_k);
+					target_infect_minutes <- myself.sample_gamma_int_minutes(mean_infectious_days, inf_k);
 				}
 			} else if (seir = 2) {
 				infect_time <- infect_time + step_min;
@@ -1297,7 +1297,7 @@ species PigPen {
 	int first_infected_cycle <- -1;
 	string first_infection_source <- "none";
 
-	// Single-pass aggregated SEIR-D & PLF stats
+	// Single-pass aggregated SEIR (S, E, I, R, Rm) & PLF stats
 	float total_weight_alive <- 0.0;
 	int susceptible_count <- 0;
 	int exposed_count <- 0;
@@ -1397,7 +1397,7 @@ species PigPen {
 			 color: type_color font: font("Arial", 7, #plain) anchor: #center;
 
 		rgb stat_color <- (exposed_count + infected_count + dead_count > 0) ? rgb(255, 145, 95) : rgb(135, 155, 130);
-		draw "E:" + exposed_count + " I:" + infected_count + " R:" + recovered_count + " D:" + dead_count
+		draw "E:" + exposed_count + " I:" + infected_count + " R:" + recovered_count + " Rm:" + dead_count
 			 at: {location.x, pen_origin.y + PEN_HEIGHT + 27.0}
 			 color: stat_color font: font("Arial", 7, #plain) anchor: #center;
 	}
@@ -1948,7 +1948,7 @@ experiment TwoLayerFarm type: gui {
 				int total_d <- int(PigPen sum_of (each.dead_count));
 
 				draw circle(2.4 * u) at: {tx + 3.0 * u, oy + 62.0 * u} color: rgb(100, 230, 120);
-				draw "S:" + total_s + "  R(365d):" + total_r + "  D:" + total_d
+				draw "S:" + total_s + "  R(365d):" + total_r + "  Rm:" + total_d
 					 at: {tx + 9.0 * u, oy + 62.0 * u} color: rgb(170, 235, 175)
 					 font: font("Arial", f_body, #bold) anchor: #left_center;
 
@@ -2045,7 +2045,7 @@ experiment TwoLayerFarm type: gui {
 					draw "Pen DFI: " + (sp.pen_daily_dfi with_precision 1) + " / " + (sp.pen_expected_dfi with_precision 1) + " kg/day"
 						 at: {tx, oy + 100.0 * u} color: rgb(215, 228, 242) font: font("Arial", f_body, #bold) anchor: #left_center;
 
-					draw "S:" + sp.susceptible_count + "  E:" + sp.exposed_count + "  I:" + sp.infected_count + "  R:" + sp.recovered_count + "  D:" + sp.dead_count
+					draw "S:" + sp.susceptible_count + "  E:" + sp.exposed_count + "  I:" + sp.infected_count + "  R:" + sp.recovered_count + "  Rm:" + sp.dead_count
 						 at: {tx, oy + 132.0 * u} color: rgb(255, 195, 115) font: font("Arial", f_body, #bold) anchor: #left_center;
 				}
 			}
@@ -2084,14 +2084,14 @@ experiment TwoLayerFarm type: gui {
 			}
 		}
 
-		// ==================== CHART 5: SEIR-D EPIDEMIC PROGRESSION ====================
-		display SEIR_Epidemic name: "SEIR-D Epidemic" type: 2d refresh: every(1440#cycles) {
-			chart "Farm-Wide ASF SEIR-D Progression" type: series {
+		// ==================== CHART 5: SEIR EPIDEMIC PROGRESSION ====================
+		display SEIR_Epidemic name: "SEIR Epidemic" type: 2d refresh: every(1440#cycles) {
+			chart "Farm-Wide ASF SEIR Progression" type: series {
 				data "Susceptible (S)" value: int(PigPen sum_of (each.susceptible_count)) color: #dodgerblue;
 				data "Exposed (E)" value: int(PigPen sum_of (each.exposed_count)) color: #orange;
 				data "Infected (I)" value: int(PigPen sum_of (each.infected_count)) color: #red;
 				data "Recovered (R)" value: int(PigPen sum_of (each.recovered_count)) color: #limegreen;
-				data "Dead (D)" value: int(PigPen sum_of (each.dead_count)) color: #gray;
+				data "Removed / Dead (Rm)" value: int(PigPen sum_of (each.dead_count)) color: #gray;
 			}
 		}
 

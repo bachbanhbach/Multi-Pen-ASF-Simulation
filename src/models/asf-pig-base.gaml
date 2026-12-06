@@ -1,9 +1,9 @@
 /**
  * Name: ASFPigBase
- * Description: Clean Precision-Feeding + ASF SEIR-D base species for multi-pen simulation.
+ * Description: Clean Precision-Feeding + ASF SEIR base species for multi-pen simulation.
  *              Preserves exact individual feed intake & growth dynamics from Nguyen-Ba et al. (2020)
  *              and Pham & Le (2024) while removing the unused 64x64 Background grid from farm.gaml
- *              and fixing dead-pig (seir = 4) handling so dead pigs stop eating, growing, and occupying troughs.
+ *              and fixing removed/dead-pig (seir = 4, Rm) handling so removed pigs stop eating, growing, and occupying troughs.
  */
 
 model ASFPigBase
@@ -19,18 +19,18 @@ global {
 
 /**
  * ASFPigBase - Base pig agent combining Precision Livestock Farming (PLF) growth/feeding
- * behavior with ASF SEIR-D epidemiological state variables.
+ * behavior with ASF SEIR epidemiological state variables (where R splits into Recovered R and Removed Rm).
  *
  * Behavior IDs (current):
  *   0: relax       1: go-in      2: wait      3: eat       4: go-out
- *   5: satiety     6: drink      7: post-drink 8: excrete  9: dead
+ *   5: satiety     6: drink      7: post-drink 8: excrete  9: removed/dead
  *
- * SEIR-D States (seir):
+ * SEIR States (seir):
  *   0: Susceptible (S)
  *   1: Exposed / Latent (E) — NOT infectious
  *   2: Infectious (I)       — sheds virus & exhibits anorexia (k1 feed-intake drop)
  *   3: Recovered (R)        — immune for 1 year (365 days) per veterinary expert input
- *   4: Dead (D)             — carcass may retain virus until removed
+ *   4: Removed / Dead (Rm)  — carcass may retain virus until removed
  */
 species ASFPigBase {
 	int id <- 0;
@@ -54,8 +54,8 @@ species ASFPigBase {
 	int eat_count <- 0;
 	int excrete_each_day <- 3;
 
-	// ==================== ASF SEIR-D EPIDEMIOLOGICAL ATTRIBUTES ====================
-	int seir <- 0;                      // 0=S, 1=E, 2=I, 3=R, 4=D
+	// ==================== ASF SEIR EPIDEMIOLOGICAL ATTRIBUTES ====================
+	int seir <- 0;                      // 0=S, 1=E, 2=I, 3=R (Recovered), 4=Rm (Removed/Dead)
 	float expose_time <- 0.0;           // Elapsed minutes in E
 	float infect_time <- 0.0;           // Elapsed minutes in I
 	float shed_time <- 0.0;             // Elapsed minutes in R (365-day immunity window)
@@ -319,8 +319,10 @@ species ASFPigBase {
 				// Dead pigs consume zero feed and do not grow
 				dfi <- 0.0;
 			} else {
-				target_cfi <- (target_cfi + target_dfi) with_precision 2;
+				// Compute today's DFI using synchronized cumulative (cfi, target_cfi)
+				// before advancing both totals to eliminate the 1-day artificial lag overshoot
 				dfi <- calc_dfi();
+				target_cfi <- (target_cfi + target_dfi) with_precision 2;
 				cfi <- (cfi + dfi) with_precision 2;
 				weight <- calc_weight();
 			}

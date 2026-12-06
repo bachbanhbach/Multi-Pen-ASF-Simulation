@@ -157,16 +157,16 @@ def analyze_exp02_full() -> tuple[list[dict[str, Any]], dict[str, dict[str, np.n
 
     write_csv_table(TAB_DIR / "table5_full_exp02.csv", list(rows_out[0].keys()), rows_out)
 
-    # --- Plot Spatial Propagation Heatmap across the 4x5 Pen Grid from REAL _events.csv ---
+    # --- Plot Spatial Propagation Heatmap in 2x2 grid for huge A4 readability ---
     heat_scens = [
         ("EXP02_B1_NoHuman", "(A) Baseline S0: No-Human\n(Trapped in Row 1: 25.0% Pens)"),
         ("EXP02_M1_Serpentine_c00", "(B) Serpentine (c_bio=0.00)\n(Full Barn Spread: 100.0% Pens)"),
         ("EXP02_M4_Zoned2F_c00", "(C) Zoned 2 Farmers (c_bio=0.00)\n(Zone 2 Shielded: 50.0% Pens)"),
         ("EXP02_M7_Serp_c75", "(D) Serpentine (c_bio=0.75)\n(Suppressed: 52.8% Pens)"),
     ]
-    fig, axes = plt.subplots(1, 4, figsize=(16.5, 4.3), dpi=300)
+    fig, axes = plt.subplots(2, 2, figsize=(10.4, 8.8), dpi=300)
     im_ref = None
-    for ax, (scen, title) in zip(axes, heat_scens):
+    for ax, (scen, title) in zip(axes.flat, heat_scens):
         inv_count = np.zeros(20, dtype=float)
         day_sums = np.zeros(20, dtype=float)
         for s in seeds:
@@ -196,20 +196,21 @@ def analyze_exp02_full() -> tuple[list[dict[str, Any]], dict[str, dict[str, np.n
                     cell_txt = f"P{pid}\n{pr:.0f}%\nD{md:.0f}"
                 else:
                     cell_txt = f"P{pid}\n0%\n—"
-                ax.text(c, r, cell_txt, ha="center", va="center", color=txt_col, fontsize=7.6, fontweight="bold")
+                ax.text(c, r, cell_txt, ha="center", va="center", color=txt_col, fontsize=11.8, fontweight="bold", linespacing=1.12)
         ax.set_xticks(range(5))
-        ax.set_xticklabels([f"C{i+1}" for i in range(5)], fontsize=8)
+        ax.set_xticklabels([f"C{i+1}" for i in range(5)], fontsize=11.5)
         ax.set_yticks(range(4))
-        ax.set_yticklabels([f"Row {r+1}" for r in range(4)], fontsize=8)
-        ax.set_title(title, fontsize=9.0, fontweight="bold")
+        ax.set_yticklabels([f"Row {r+1}" for r in range(4)], fontsize=11.5)
+        ax.set_title(title, fontsize=12.6, fontweight="bold", pad=6)
         # Draw corridor lines between rows
         for r_line in [0.5, 1.5, 2.5]:
-            ax.axhline(r_line, color="#0f172a", lw=1.6, ls="--")
+            ax.axhline(r_line, color="#0f172a", lw=2.0, ls="--")
 
-    fig.subplots_adjust(right=0.92, wspace=0.22)
-    cbar_ax = fig.add_axes([0.935, 0.16, 0.014, 0.68])
+    fig.subplots_adjust(right=0.89, wspace=0.22, hspace=0.34)
+    cbar_ax = fig.add_axes([0.915, 0.13, 0.024, 0.74])
     cbar = fig.colorbar(im_ref, cax=cbar_ax)
-    cbar.set_label("Pen Invasion Probability (% across 30 CRN runs)", fontsize=8.8)
+    cbar.ax.tick_params(labelsize=11.5)
+    cbar.set_label("Pen Invasion Probability (% across 30 CRN runs)", fontsize=12.2)
     fig.savefig(FIG_DIR / "fig_spatial_spread_exp02.png", dpi=300, bbox_inches="tight")
     plt.close(fig)
 
@@ -342,15 +343,15 @@ def analyze_exp04b() -> tuple[list[dict[str, Any]], dict[str, Any]]:
     kw_zonedf = safe_kruskal(stats_map["EXP04B_Zoned_1F"]["ip"], stats_map["EXP04B_Zoned_2F"]["ip"], stats_map["EXP04B_Zoned_4F"]["ip"])
     kw_scale = safe_kruskal(stats_map["EXP04B_Scale_10pens"]["ip"], stats_map["EXP04B_Ref_P20_F2_V2_D6_N20"]["ip"], stats_map["EXP04B_Scale_25pens"]["ip"], stats_map["EXP04B_Scale_40pens"]["ip"])
 
-    # --- Plot 4-Panel Figure for EXP-04B ---
-    fig, axes = plt.subplots(2, 2, figsize=(14.5, 9.6), dpi=300)
+    # --- Plot 4-Panel Figure for EXP-04B (tighter canvas + large crisp fonts for A4) ---
+    fig, axes = plt.subplots(2, 2, figsize=(11.0, 9.6), dpi=300)
 
     # Panel A: Stocking Density vs Visit Frequency
     ax = axes[0, 0]
     dens_keys = ["EXP04B_Density_10pigs", "EXP04B_Ref_P20_F2_V2_D6_N20", "EXP04B_Density_30pigs"]
     freq_keys = ["EXP04B_Freq_1visit", "EXP04B_Ref_P20_F2_V2_D6_N20", "EXP04B_Freq_3visits"]
     x_pos = np.array([0, 1, 2])
-    w = 0.34
+    w = 0.36
     d_m = [np.mean(stats_map[k]["ip"]) for k in dens_keys]
     d_lo = [max(0, d_m[i] - stats_map[k]["ci_ip"][0]) for i, k in enumerate(dens_keys)]
     d_hi = [max(0, stats_map[k]["ci_ip"][1] - d_m[i]) for i, k in enumerate(dens_keys)]
@@ -360,17 +361,18 @@ def analyze_exp04b() -> tuple[list[dict[str, Any]], dict[str, Any]]:
     def p_lbl(p: float) -> str:
         return "p<0.0001" if p < 0.0001 else f"p={p:.4f}"
 
-    ax.bar(x_pos - w/2, d_m, w, yerr=[d_lo, d_hi], capsize=3, color="#64748b", label=f"Stocking Density (10/20/30 pigs, KW {p_lbl(kw_dens[1])})")
-    ax.bar(x_pos + w/2, f_m, w, yerr=[f_lo, f_hi], capsize=3, color="#dc2626", label=f"Visit Frequency (1/2/3 shifts/d, KW {p_lbl(kw_freq[1])})")
+    ax.bar(x_pos - w/2, d_m, w, yerr=[d_lo, d_hi], capsize=4, color="#64748b", label=f"Stocking Density (10/20/30, {p_lbl(kw_dens[1])})")
+    ax.bar(x_pos + w/2, f_m, w, yerr=[f_lo, f_hi], capsize=4, color="#dc2626", label=f"Visit Frequency (1/2/3/d, {p_lbl(kw_freq[1])})")
     for i in range(3):
-        ax.text(x_pos[i] - w/2, d_m[i] + d_hi[i] + 2.0, f"{d_m[i]:.1f}%", ha="center", fontsize=8, fontweight="bold", color="#334155")
-        ax.text(x_pos[i] + w/2, f_m[i] + f_hi[i] + 2.0, f"{f_m[i]:.1f}%", ha="center", fontsize=8, fontweight="bold", color="#991b1b")
+        ax.text(x_pos[i] - w/2, d_m[i] + d_hi[i] + 2.2, f"{d_m[i]:.1f}%", ha="center", fontsize=10.8, fontweight="bold", color="#334155")
+        ax.text(x_pos[i] + w/2, f_m[i] + f_hi[i] + 2.2, f"{f_m[i]:.1f}%", ha="center", fontsize=10.8, fontweight="bold", color="#991b1b")
     ax.set_xticks(x_pos)
-    ax.set_xticklabels(["Low\n(10 pigs | 1 shift)", "Baseline\n(20 pigs | 2 shifts)", "High\n(30 pigs | 3 shifts)"], fontsize=8.5)
-    ax.set_ylim(0, 112)
-    ax.set_ylabel("Final Infected Pens (%) — Mean & 95% CI")
-    ax.set_title("(A) Stocking Density vs Farmer Visit Frequency (c_bio=0.50)", fontsize=10, fontweight="bold")
-    ax.legend(fontsize=8.0, loc="upper left")
+    ax.set_xticklabels(["Low\n(10 pigs | 1 sh)", "Baseline\n(20 pigs | 2 sh)", "High\n(30 pigs | 3 sh)"], fontsize=10.8)
+    ax.tick_params(axis="y", labelsize=10.8)
+    ax.set_ylim(0, 124)
+    ax.set_ylabel("Final Infected Pens (%) — Mean & 95% CI", fontsize=11.0)
+    ax.set_title("(A) Density vs Visit Frequency (c_bio=0.50)", fontsize=11.8, fontweight="bold")
+    ax.legend(fontsize=9.4, loc="upper left", frameon=True)
     ax.grid(axis="y", alpha=0.25)
 
     # Panel B: Visit Duration inside Pens (2, 6, 15 min)
@@ -383,12 +385,13 @@ def analyze_exp04b() -> tuple[list[dict[str, Any]], dict[str, Any]]:
     cols_b = ["#0ea5e9", "#2563eb", "#1e3a8a"]
     ax.bar(range(3), dm, 0.5, yerr=[dlo, dhi], capsize=4, color=cols_b)
     for i in range(3):
-        ax.text(i, dm[i] + dhi[i] + 2.2, f"{dm[i]:.1f}%", ha="center", fontsize=8.8, fontweight="bold")
+        ax.text(i, dm[i] + dhi[i] + 2.4, f"{dm[i]:.1f}%", ha="center", fontsize=11.5, fontweight="bold")
     ax.set_xticks(range(3))
-    ax.set_xticklabels(dur_lbls, fontsize=8.8)
-    ax.set_ylim(0, 112)
-    ax.set_ylabel("Final Infected Pens (%) — Mean & 95% CI")
-    ax.set_title(f"(B) Pen Visit Duration Impact (c_bio=0.50, KW {p_lbl(kw_dur[1])})", fontsize=10, fontweight="bold")
+    ax.set_xticklabels(dur_lbls, fontsize=10.8)
+    ax.tick_params(axis="y", labelsize=10.8)
+    ax.set_ylim(0, 114)
+    ax.set_ylabel("Final Infected Pens (%) — Mean & 95% CI", fontsize=11.0)
+    ax.set_title(f"(B) Pen Visit Duration (c_bio=0.50, {p_lbl(kw_dur[1])})", fontsize=11.8, fontweight="bold")
     ax.grid(axis="y", alpha=0.25)
 
     # Panel C: Number of Farmers (1F, 2F, 4F) — Unzoned Serpentine vs Zoned
@@ -400,18 +403,19 @@ def analyze_exp04b() -> tuple[list[dict[str, Any]], dict[str, Any]]:
     shi = [max(0, stats_map[k]["ci_ip"][1] - sm[i]) for i, k in enumerate(serp_keys)]
     zm = [np.mean(stats_map[k]["ip"]) for k in zone_keys]
     zlo = [max(0, zm[i] - stats_map[k]["ci_ip"][0]) for i, k in enumerate(zone_keys)]
-    zhi = [max(0, stats_map[k]["ci_ip"][1] - zm[i]) for i, k in enumerate(zone_keys)]
-    ax.bar(x_pos - w/2, sm, w, yerr=[slo, shi], capsize=3, color="#ea580c", label=f"Unzoned Serpentine (c=0.50, KW {p_lbl(kw_serpf[1])})")
-    ax.bar(x_pos + w/2, zm, w, yerr=[zlo, zhi], capsize=3, color="#059669", label=f"Strict Pen Zoning (c=0.00, KW {p_lbl(kw_zonedf[1])})")
+    zhi = [max(0, zm[i] - stats_map[k]["ci_ip"][1]) if False else max(0, stats_map[k]["ci_ip"][1] - zm[i]) for i, k in enumerate(zone_keys)]
+    ax.bar(x_pos - w/2, sm, w, yerr=[slo, shi], capsize=4, color="#ea580c", label=f"Unzoned Serpentine (c=0.50, {p_lbl(kw_serpf[1])})")
+    ax.bar(x_pos + w/2, zm, w, yerr=[zlo, zhi], capsize=4, color="#059669", label=f"Strict Pen Zoning (c=0.00, {p_lbl(kw_zonedf[1])})")
     for i in range(3):
-        ax.text(x_pos[i] - w/2, sm[i] + shi[i] + 2.0, f"{sm[i]:.1f}%", ha="center", fontsize=8, fontweight="bold", color="#9a3412")
-        ax.text(x_pos[i] + w/2, zm[i] + zhi[i] + 2.0, f"{zm[i]:.1f}%", ha="center", fontsize=8, fontweight="bold", color="#065f46")
+        ax.text(x_pos[i] - w/2, sm[i] + shi[i] + 2.2, f"{sm[i]:.1f}%", ha="center", fontsize=10.8, fontweight="bold", color="#9a3412")
+        ax.text(x_pos[i] + w/2, zm[i] + zhi[i] + 2.2, f"{zm[i]:.1f}%", ha="center", fontsize=10.8, fontweight="bold", color="#065f46")
     ax.set_xticks(x_pos)
-    ax.set_xticklabels(["1 Farmer\n(20 pens/worker)", "2 Farmers\n(10 pens/worker)", "4 Farmers\n(5 pens/worker)"], fontsize=8.5)
-    ax.set_ylim(0, 115)
-    ax.set_ylabel("Final Infected Pens (%) — Mean & 95% CI")
-    ax.set_title("(C) Workforce Size Effect: Unzoned Rotation vs Strict Zoning", fontsize=10, fontweight="bold")
-    ax.legend(fontsize=8.0, loc="upper right")
+    ax.set_xticklabels(["1 Farmer\n(20 pens/w)", "2 Farmers\n(10 pens/w)", "4 Farmers\n(5 pens/w)"], fontsize=10.8)
+    ax.tick_params(axis="y", labelsize=10.8)
+    ax.set_ylim(0, 124)
+    ax.set_ylabel("Final Infected Pens (%) — Mean & 95% CI", fontsize=11.0)
+    ax.set_title("(C) Workforce Size: Unzoned vs Strict Zoning", fontsize=11.8, fontweight="bold")
+    ax.legend(fontsize=9.4, loc="upper right", frameon=True)
     ax.grid(axis="y", alpha=0.25)
 
     # Panel D: Farm Scale (10, 20, 25, 40 pens) — Dual Axis (% Pens vs Absolute Infected Pens)
@@ -425,24 +429,26 @@ def analyze_exp04b() -> tuple[list[dict[str, Any]], dict[str, Any]]:
     x4 = np.arange(4)
     bars = ax.bar(x4, sc_pct, 0.48, yerr=[sc_lo, sc_hi], capsize=4, color="#7c3aed", alpha=0.82, label="Infected Pens (%)")
     for i in range(4):
-        ax.text(x4[i], sc_pct[i] + sc_hi[i] + 2.0, f"{sc_pct[i]:.1f}%", ha="center", fontsize=8.2, fontweight="bold", color="#5b21b6")
+        ax.text(x4[i], sc_pct[i] + sc_hi[i] + 2.4, f"{sc_pct[i]:.1f}%", ha="center", fontsize=10.8, fontweight="bold", color="#5b21b6")
     ax.set_xticks(x4)
-    ax.set_xticklabels(sc_lbls, fontsize=8.5)
-    ax.set_ylim(0, 118)
-    ax.set_ylabel("Final Infected Pens (%) — Mean & 95% CI", color="#5b21b6")
+    ax.set_xticklabels(sc_lbls, fontsize=10.8)
+    ax.tick_params(axis="y", labelsize=10.8)
+    ax.set_ylim(0, 128)
+    ax.set_ylabel("Final Infected Pens (%) — Mean & 95% CI", color="#5b21b6", fontsize=11.0)
     ax2 = ax.twinx()
-    ax2.plot(x4, sc_abs, color="#dc2626", marker="D", lw=2.2, markersize=6, label="Absolute Infected Pens (count)")
+    ax2.plot(x4, sc_abs, color="#dc2626", marker="D", lw=2.6, markersize=7.5, label="Absolute Infected Pens (count)")
     for i in range(4):
-        ax2.text(x4[i], sc_abs[i] + 0.85, f"{sc_abs[i]:.1f}", color="#991b1b", ha="center", fontsize=8.2, fontweight="bold", bbox=dict(boxstyle="round,pad=0.15", facecolor="white", edgecolor="none", alpha=0.82))
-    ax2.set_ylabel("Mean Absolute Infected Pens (Count)", color="#b91c1c")
-    ax2.set_ylim(0, max(sc_abs) * 1.32)
-    ax.set_title(f"(D) Farm Scale Effect on Relative & Absolute Spread (c_bio=0.50)", fontsize=10, fontweight="bold")
+        ax2.text(x4[i], sc_abs[i] + 1.0, f"{sc_abs[i]:.1f}", color="#991b1b", ha="center", fontsize=10.8, fontweight="bold", bbox=dict(boxstyle="round,pad=0.18", facecolor="white", edgecolor="none", alpha=0.85))
+    ax2.set_ylabel("Mean Absolute Infected Pens (Count)", color="#b91c1c", fontsize=11.0)
+    ax2.tick_params(axis="y", labelsize=10.8)
+    ax2.set_ylim(0, max(sc_abs) * 1.38)
+    ax.set_title("(D) Farm Scale: Relative & Absolute Spread (c=0.50)", fontsize=11.8, fontweight="bold")
     lines1, lbls1 = ax.get_legend_handles_labels()
     lines2, lbls2 = ax2.get_legend_handles_labels()
-    ax.legend(lines1 + lines2, lbls1 + lbls2, fontsize=8.0, loc="upper left")
+    ax.legend(lines1 + lines2, lbls1 + lbls2, fontsize=9.5, loc="upper right", frameon=True)
     ax.grid(axis="y", alpha=0.25)
 
-    plt.tight_layout()
+    plt.tight_layout(h_pad=1.3, w_pad=1.2)
     fig.savefig(FIG_DIR / "fig7b_exp04b_risk_factors.png", dpi=300, bbox_inches="tight")
     plt.close(fig)
 
@@ -545,8 +551,8 @@ def analyze_exp05_full() -> tuple[list[dict[str, Any]], dict[str, dict[str, np.n
 
     write_csv_table(TAB_DIR / "table8_full_exp05.csv", list(rows_out[0].keys()), rows_out)
 
-    # --- Plot Updated Fig. 8 (10 strategies including B4) ---
-    fig, axes = plt.subplots(1, 2, figsize=(16.5, 5.7), dpi=300)
+    # --- Plot Updated Fig. 8 (2x1 vertical stack for maximum A4 readability) ---
+    fig, axes = plt.subplots(2, 1, figsize=(9.4, 9.8), dpi=300)
     short_names = [sh for _sn, _l, sh, *_ in EXP05_FULL_SPECS]
     box_colors = ["#ef4444", "#f97316", "#eab308", "#84cc16", "#3b82f6", "#1d4ed8", "#a855f7", "#06b6d4", "#10b981", "#059669"]
 
@@ -557,43 +563,46 @@ def analyze_exp05_full() -> tuple[list[dict[str, Any]], dict[str, dict[str, np.n
         patch.set_alpha(0.76)
     for med in bp["medians"]:
         med.set_color("#0f172a")
-        med.set_linewidth(2.0)
-    ax.set_ylabel("Final Infected Pens (%) at Day 60")
-    ax.set_ylim(-3, 108)
-    ax.set_title("(A) Biosecurity Interventions B0–B6 Impact on Spatial Spread (25 Pens, R=30 CRN)", fontsize=9.8, fontweight="bold")
+        med.set_linewidth(2.4)
+    ax.tick_params(axis="x", labelsize=10.8)
+    ax.tick_params(axis="y", labelsize=11.5)
+    ax.set_ylabel("Final Infected Pens (%) at Day 60", fontsize=12.2)
+    ax.set_ylim(-4, 110)
+    ax.set_title("(A) Biosecurity Interventions B0–B6 Impact on Spatial Spread (25 Pens, R=30 CRN)", fontsize=13.0, fontweight="bold", pad=8)
     ax.grid(axis="y", alpha=0.25)
 
     ax = axes[1]
     offsets = {
-        "EXP05_I1_MoveRestrict": (8, 5),
-        "EXP05_I2_PenZoning2F": (10, -4),
-        "EXP05_I3_Dedicated5F": (10, 8),
-        "EXP05_I4_Disinf_c85": (-8, -28),
-        "EXP05_I4B_MoveRestrict_Disinf": (-16, 16),
-        "EXP05_I5_Iso_Mortality": (10, -4),
-        "EXP05_I6_Iso_PLF_DFI": (10, -4),
-        "EXP05_I7_Comb_Standard": (-6, -30),
-        "EXP05_I8_Comb_SmartPLF": (-6, 14),
+        "EXP05_I1_MoveRestrict": (10, 6),
+        "EXP05_I2_PenZoning2F": (12, -5),
+        "EXP05_I3_Dedicated5F": (10, 10),
+        "EXP05_I4_Disinf_c85": (-4, -36),
+        "EXP05_I4B_MoveRestrict_Disinf": (-16, 18),
+        "EXP05_I5_Iso_Mortality": (12, -5),
+        "EXP05_I6_Iso_PLF_DFI": (12, -5),
+        "EXP05_I7_Comb_Standard": (-6, -38),
+        "EXP05_I8_Comb_SmartPLF": (-8, 16),
     }
     for i in range(1, len(EXP05_FULL_SPECS)):
         sn = EXP05_FULL_SPECS[i][0]
         c_val, m_val, r_val = costs[i], mr_means[i], rob_plot[i]
-        sz = 190 if not math.isnan(r_val) else 95
-        ax.scatter(c_val, m_val, s=sz, color=box_colors[i], edgecolors="#0f172a", lw=1.2, zorder=4)
+        sz = 270 if not math.isnan(r_val) else 140
+        ax.scatter(c_val, m_val, s=sz, color=box_colors[i], edgecolors="#0f172a", lw=1.4, zorder=4)
         lbl = short_names[i].replace("\n", " ")
         if not math.isnan(r_val):
-            lbl += f"\n(Rob: {r_val:.0f}%)"
-        dx, dy = offsets.get(sn, (8, 4))
+            lbl += f"\n(Rob: {r_val:.1f}%)"
+        dx, dy = offsets.get(sn, (10, 5))
         ha = "center" if sn in ("EXP05_I4B_MoveRestrict_Disinf", "EXP05_I7_Comb_Standard", "EXP05_I8_Comb_SmartPLF") else "left"
-        ax.annotate(lbl, (c_val, m_val), textcoords="offset points", xytext=(dx, dy), ha=ha, fontsize=7.9, fontweight="bold")
-    ax.set_xlabel("Normalized Relative Intervention Cost (Units)")
-    ax.set_ylabel("Mean Mortality Reduction vs Baseline B0 (%)")
+        ax.annotate(lbl, (c_val, m_val), textcoords="offset points", xytext=(dx, dy), ha=ha, fontsize=11.0, fontweight="bold")
+    ax.set_xlabel("Normalized Relative Intervention Cost (Units)", fontsize=12.2)
+    ax.set_ylabel("Mean Mortality Reduction vs Baseline B0 (%)", fontsize=12.2)
+    ax.tick_params(axis="both", labelsize=11.5)
     ax.set_xlim(0.4, 7.6)
-    ax.set_ylim(-5, 108)
-    ax.set_title("(B) Cost-Effectiveness & LHS Uncertainty Robustness Frontier (B1–B6)", fontsize=9.8, fontweight="bold")
+    ax.set_ylim(-6, 112)
+    ax.set_title("(B) Cost-Effectiveness & LHS Uncertainty Robustness Frontier (B1–B6)", fontsize=13.0, fontweight="bold", pad=8)
     ax.grid(alpha=0.25)
 
-    plt.tight_layout()
+    plt.tight_layout(h_pad=1.6)
     fig.savefig(FIG_DIR / "fig8_biosecurity_interventions_exp05.png", dpi=300, bbox_inches="tight")
     plt.close(fig)
 
@@ -602,7 +611,7 @@ def analyze_exp05_full() -> tuple[list[dict[str, Any]], dict[str, dict[str, np.n
 
 
 def plot_fig5_updated(exp02_daily: dict[str, dict[str, np.ndarray]], exp05_daily: dict[str, dict[str, np.ndarray]]) -> None:
-    fig, axes = plt.subplots(1, 2, figsize=(15.5, 5.2), dpi=300)
+    fig, axes = plt.subplots(2, 1, figsize=(9.2, 9.4), dpi=300)
     days = np.arange(0, 61)
 
     ax = axes[0]
@@ -616,12 +625,13 @@ def plot_fig5_updated(exp02_daily: dict[str, dict[str, np.ndarray]], exp05_daily
     for key, label, col in curves_a:
         mat = 100.0 * exp02_daily[key]["ever_infected_pens"] / 20.0
         ax.fill_between(days, np.percentile(mat, 5, axis=0), np.percentile(mat, 95, axis=0), color=col, alpha=0.14)
-        ax.plot(days, np.median(mat, axis=0), color=col, lw=2.2, label=label)
-    ax.set_xlabel("Simulation Day")
-    ax.set_ylabel("Cumulative Infected Pens (%)")
-    ax.set_ylim(-2, 105)
-    ax.set_title("(A) EXP-02: Human Movement & Disinfection Trajectories (Median & 5%–95% Band)", fontsize=9.8, fontweight="bold")
-    ax.legend(fontsize=8.2, loc="lower right", frameon=True)
+        ax.plot(days, np.median(mat, axis=0), color=col, lw=2.8, label=label)
+    ax.set_xlabel("Simulation Day", fontsize=12.2)
+    ax.set_ylabel("Cumulative Infected Pens (%)", fontsize=12.2)
+    ax.tick_params(axis="both", labelsize=11.5)
+    ax.set_ylim(-2, 106)
+    ax.set_title("(A) EXP-02: Human Movement & Disinfection Trajectories (Median & 5%–95% Band)", fontsize=12.8, fontweight="bold", pad=8)
+    ax.legend(fontsize=11.0, loc="lower right", frameon=True)
     ax.grid(alpha=0.25)
 
     ax = axes[1]
@@ -636,15 +646,16 @@ def plot_fig5_updated(exp02_daily: dict[str, dict[str, np.ndarray]], exp05_daily
     for key, label, col in curves_b:
         mat = 100.0 * exp05_daily[key]["D"] / 500.0
         ax.fill_between(days, np.percentile(mat, 5, axis=0), np.percentile(mat, 95, axis=0), color=col, alpha=0.13)
-        ax.plot(days, np.median(mat, axis=0), color=col, lw=2.2, label=label)
-    ax.set_xlabel("Simulation Day")
-    ax.set_ylabel("Cumulative Herd Mortality (%)")
-    ax.set_ylim(-2, 105)
-    ax.set_title("(B) EXP-05: Biosecurity & PLF Early Detection Trajectories (Median & 5%–95% Band)", fontsize=9.8, fontweight="bold")
-    ax.legend(fontsize=8.1, loc="upper left", frameon=True)
+        ax.plot(days, np.median(mat, axis=0), color=col, lw=2.8, label=label)
+    ax.set_xlabel("Simulation Day", fontsize=12.2)
+    ax.set_ylabel("Cumulative Herd Mortality (%)", fontsize=12.2)
+    ax.tick_params(axis="both", labelsize=11.5)
+    ax.set_ylim(-2, 106)
+    ax.set_title("(B) EXP-05: Biosecurity & PLF Early Detection Trajectories (Median & 5%–95% Band)", fontsize=12.8, fontweight="bold", pad=8)
+    ax.legend(fontsize=11.0, loc="upper left", frameon=True)
     ax.grid(alpha=0.25)
 
-    plt.tight_layout()
+    plt.tight_layout(h_pad=1.6)
     fig.savefig(FIG_DIR / "fig5_epidemic_curves_exp02_exp05.png", dpi=300, bbox_inches="tight")
     plt.close(fig)
 

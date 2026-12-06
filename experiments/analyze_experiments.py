@@ -364,8 +364,8 @@ def analyze_exp03() -> list[dict[str, Any]]:
 
     write_csv_table(TAB_DIR / "table6_exp03_pathway_attribution.csv", list(table_rows[0].keys()), table_rows)
 
-    # --- Plot Fig. 6: Pathway Attribution & Ablation ---
-    fig, axes = plt.subplots(1, 2, figsize=(14.5, 5.2), dpi=300)
+    # --- Plot Fig. 6: Pathway Attribution & Ablation (2x1 vertical stack for maximum A4 readability) ---
+    fig, axes = plt.subplots(2, 1, figsize=(9.2, 9.8), dpi=300)
 
     # Panel A: Stacked Bar (Pig-level vs Secondary-Pen-level in Full 4-Pathway Model across scales)
     ax = axes[0]
@@ -380,7 +380,7 @@ def analyze_exp03() -> list[dict[str, Any]]:
         e_vals.extend([st["pig"][3], st["pen"][3]])
 
     x = np.arange(len(bar_labels))
-    width = 0.56
+    width = 0.50
     c_dir, c_wall, c_farm, c_env = "#dc2626", "#f59e0b", "#7c3aed", "#0d9488"
     b1 = ax.bar(x, d_vals, width, label="Direct (Within-Pen)", color=c_dir)
     b2 = ax.bar(x, w_vals, width, bottom=d_vals, label="Slatted Wall (Adjacent)", color=c_wall)
@@ -391,15 +391,16 @@ def analyze_exp03() -> list[dict[str, Any]]:
 
     for idx_b in range(len(x)):
         for val, bot in [(d_vals[idx_b], 0.0), (w_vals[idx_b], d_vals[idx_b]), (f_vals[idx_b], bot3[idx_b]), (e_vals[idx_b], bot4[idx_b])]:
-            if val >= 6.0:
-                ax.text(x[idx_b], bot + val / 2.0, f"{val:.1f}%", ha="center", va="center", color="white", fontsize=8.5, fontweight="bold")
+            if val >= 5.0:
+                ax.text(x[idx_b], bot + val / 2.0, f"{val:.1f}%", ha="center", va="center", color="white", fontsize=12.0, fontweight="bold")
 
     ax.set_xticks(x)
-    ax.set_xticklabels(bar_labels, fontsize=9)
-    ax.set_ylim(0, 108)
-    ax.set_ylabel("Relative Causal Contribution (%)")
-    ax.set_title("(A) Causal Pathway Attribution: Individual Pigs vs Secondary Pen Invasions", fontsize=10, fontweight="bold")
-    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.14), ncol=2, fontsize=8.5, frameon=True)
+    ax.set_xticklabels(bar_labels, fontsize=12.0)
+    ax.tick_params(axis="y", labelsize=11.5)
+    ax.set_ylim(0, 125)
+    ax.set_ylabel("Relative Causal Contribution (%)", fontsize=12.2)
+    ax.set_title("(A) Causal Pathway Attribution: Individual Pigs vs Secondary Pen Invasions", fontsize=13.2, fontweight="bold", pad=8)
+    ax.legend(loc="upper center", ncol=2, fontsize=11.2, frameon=True)
     ax.grid(axis="y", alpha=0.25)
 
     # Panel B: Pathway Ablation Effect on Infected Pens (%) across Farm Scales
@@ -407,24 +408,28 @@ def analyze_exp03() -> list[dict[str, Any]]:
     ab_order = ["P1_DirectOnly", "P2_Direct_Wall", "P3_Direct_Human", "P4_Direct_Wall_Human", "P5_Full_4Pathways"]
     ab_short = ["Direct\nOnly", "Direct +\nWall", "Direct +\nHuman", "Direct+Wall\n+Human", "Full 4\nPathways"]
     x2 = np.arange(len(ab_order))
-    w2 = 0.34 if len(scales) == 2 else 0.25
+    w2 = 0.36 if len(scales) == 2 else 0.25
     palette = ["#2563eb", "#ea580c", "#16a34a"]
+    txt_colors = ["#1d4ed8", "#c2410c", "#15803d"]
     for s_idx, n_pens in enumerate(scales):
         means = [ablation_ip_by_scale[n_pens][ab][0] for ab in ab_order]
         err_lo = [max(0.0, ablation_ip_by_scale[n_pens][ab][0] - ablation_ip_by_scale[n_pens][ab][1]) for ab in ab_order]
         err_hi = [max(0.0, ablation_ip_by_scale[n_pens][ab][2] - ablation_ip_by_scale[n_pens][ab][0]) for ab in ab_order]
         offset = (s_idx - (len(scales) - 1) / 2.0) * w2
-        ax.bar(x2 + offset, means, w2, yerr=[err_lo, err_hi], capsize=3, color=palette[s_idx % len(palette)], alpha=0.88, label=f"{n_pens} Pens ({n_pens*20} pigs)")
+        ax.bar(x2 + offset, means, w2, yerr=[err_lo, err_hi], capsize=4, error_kw=dict(lw=1.6), color=palette[s_idx % len(palette)], alpha=0.88, label=f"{n_pens} Pens ({n_pens*20} pigs)")
+        for j_idx, (m_v, eh_v) in enumerate(zip(means, err_hi)):
+            ax.text(x2[j_idx] + offset, m_v + eh_v + 2.2, f"{m_v:.1f}%", ha="center", va="bottom", fontsize=10.8, fontweight="bold", color=txt_colors[s_idx % len(txt_colors)])
 
     ax.set_xticks(x2)
-    ax.set_xticklabels(ab_short, fontsize=8.8)
-    ax.set_ylim(0, 108)
-    ax.set_ylabel("Final Infected Pens (%) — Mean & 95% CI")
-    ax.set_title("(B) Pathway Ablation Analysis Across Farm Scales (EXP-03)", fontsize=10, fontweight="bold")
-    ax.legend(fontsize=8.5)
+    ax.set_xticklabels(ab_short, fontsize=11.8)
+    ax.tick_params(axis="y", labelsize=11.5)
+    ax.set_ylim(0, 118)
+    ax.set_ylabel("Final Infected Pens (%) — Mean & 95% CI", fontsize=12.2)
+    ax.set_title("(B) Pathway Ablation Analysis Across Farm Scales (EXP-03)", fontsize=13.2, fontweight="bold", pad=8)
+    ax.legend(fontsize=11.5, loc="upper left", frameon=True)
     ax.grid(axis="y", alpha=0.25)
 
-    plt.tight_layout()
+    plt.tight_layout(h_pad=1.6)
     fig.savefig(FIG_DIR / "fig6_pathway_attribution_exp03.png", dpi=300, bbox_inches="tight")
     plt.close(fig)
     return table_rows
@@ -517,8 +522,8 @@ def analyze_exp04() -> list[dict[str, Any]]:
 
     write_csv_table(TAB_DIR / "table7_exp04_lhs_prcc_ranking.csv", list(table_rows[0].keys()), table_rows)
 
-    # --- Plot Fig. 7: Static Tornado PRCC + Time-Dependent PRCC ---
-    fig, axes = plt.subplots(1, 2, figsize=(15.5, 5.6), dpi=300)
+    # --- Plot Fig. 7: Static Tornado PRCC + Time-Dependent PRCC (2x1 vertical stack for maximum A4 readability) ---
+    fig, axes = plt.subplots(2, 1, figsize=(9.4, 10.4), dpi=300)
 
     # Panel A: Horizontal Tornado Bar Chart (Day 60 Infected Pens %)
     ax = axes[0]
@@ -528,18 +533,19 @@ def analyze_exp04() -> list[dict[str, Any]]:
     labels = [PARAM_PRETTY.get(param_names[j], param_names[j]) for j in rev_order]
     colors = ["#dc2626" if (prcc_ip[j] > 0 and fdr_ip[j] < 0.05) else ("#2563eb" if (prcc_ip[j] < 0 and fdr_ip[j] < 0.05) else "#94a3b8") for j in rev_order]
 
-    ax.barh(y_pos, vals, color=colors, edgecolor="#1e293b", linewidth=0.5, height=0.68)
-    ax.axvline(0.0, color="#0f172a", lw=1.0)
+    ax.barh(y_pos, vals, color=colors, edgecolor="#1e293b", linewidth=0.7, height=0.68)
+    ax.axvline(0.0, color="#0f172a", lw=1.2)
     for idx_y, j in enumerate(rev_order):
         star = " *" if fdr_ip[j] < 0.05 else ""
         ha = "left" if prcc_ip[j] >= 0 else "right"
-        pad = 0.02 if prcc_ip[j] >= 0 else -0.02
-        ax.text(prcc_ip[j] + pad, idx_y, f"{prcc_ip[j]:+.2f}{star}", va="center", ha=ha, fontsize=8.5, fontweight="bold" if fdr_ip[j] < 0.05 else "normal")
+        pad = 0.025 if prcc_ip[j] >= 0 else -0.025
+        ax.text(prcc_ip[j] + pad, idx_y, f"{prcc_ip[j]:+.2f}{star}", va="center", ha=ha, fontsize=11.8, fontweight="bold" if fdr_ip[j] < 0.05 else "normal")
     ax.set_yticks(y_pos)
-    ax.set_yticklabels(labels, fontsize=9)
-    ax.set_xlim(-1.18, 1.05)
-    ax.set_xlabel("Partial Rank Correlation Coefficient (PRCC) — Day 60 Infected Pens (%)")
-    ax.set_title(f"(A) Global Sensitivity Ranking (LHS K={k_samples} x R={reps}, * p_FDR < 0.05)", fontsize=10, fontweight="bold")
+    ax.set_yticklabels(labels, fontsize=11.8)
+    ax.tick_params(axis="x", labelsize=11.5)
+    ax.set_xlim(-1.24, 1.05)
+    ax.set_xlabel("Partial Rank Correlation Coefficient (PRCC) — Day 60 Infected Pens (%)", fontsize=12.0)
+    ax.set_title(f"(A) Global Sensitivity Ranking (LHS K={k_samples} x R={reps}, * p_FDR < 0.05)", fontsize=13.2, fontweight="bold", pad=8)
     ax.grid(axis="x", alpha=0.25)
 
     # Panel B: Time-Dependent PRCC Trajectories (Top 6 Parameters across Days 5..60)
@@ -549,16 +555,17 @@ def analyze_exp04() -> list[dict[str, Any]]:
     markers = ["o", "s", "^", "D", "v", "P"]
     for idx_t, j in enumerate(top6):
         series = [td_prcc[d][j] for d in time_days]
-        ax.plot(time_days, series, marker=markers[idx_t], lw=2.0, color=line_palette[idx_t], label=PARAM_PRETTY.get(param_names[j], param_names[j]))
-    ax.axhline(0.0, color="#334155", ls="--", lw=1.0)
-    ax.set_xlabel("Simulation Day")
-    ax.set_ylabel("PRCC on Cumulative Infected Pens (%)")
-    ax.set_ylim(-0.95, 0.95)
-    ax.set_title("(B) Time-Dependent PRCC Dynamics (Days 5 to 60)", fontsize=10, fontweight="bold")
-    ax.legend(fontsize=8.2, loc="best", frameon=True)
+        ax.plot(time_days, series, marker=markers[idx_t], markersize=7.5, lw=2.6, color=line_palette[idx_t], label=PARAM_PRETTY.get(param_names[j], param_names[j]))
+    ax.axhline(0.0, color="#334155", ls="--", lw=1.2)
+    ax.set_xlabel("Simulation Day", fontsize=12.2)
+    ax.set_ylabel("PRCC on Cumulative Infected Pens (%)", fontsize=12.2)
+    ax.tick_params(axis="both", labelsize=11.5)
+    ax.set_ylim(-0.98, 0.98)
+    ax.set_title("(B) Time-Dependent PRCC Dynamics (Days 5 to 60)", fontsize=13.2, fontweight="bold", pad=8)
+    ax.legend(fontsize=10.8, loc="upper left", ncol=2, frameon=True)
     ax.grid(alpha=0.25)
 
-    plt.tight_layout()
+    plt.tight_layout(h_pad=1.6)
     fig.savefig(FIG_DIR / "fig7_lhs_prcc_sensitivity_exp04.png", dpi=300, bbox_inches="tight")
     plt.close(fig)
     return table_rows

@@ -1,6 +1,6 @@
 # Phase 2 Experimental Results — Statistical Tables (Table 5–8) & Figures (Fig. 5–8)
 
-> Toàn bộ số liệu dưới đây được tổng hợp trực tiếp từ các lượt chạy thực nghiệm trên mô hình `two-layer-farm.gaml` đã kiểm chứng ở Pha 1 (không có bất kỳ số liệu ước đoán hay bịa đặt nào).
+> Toàn bộ số liệu dưới đây được tổng hợp trực tiếp từ các lượt chạy thực nghiệm trên mô hình `two-layer-farm.gaml` đã kiểm chứng ở Pha 1.
 
 ## Table 5 — EXP-02: Human Movement & Disinfection Compliance Impact (RQ1 & RQ2, 20 Pens, 60 Days)
 - **Kruskal–Wallis across 5 movement policies (c_bio=0):** $H = 141.50$, $p < 0.0001$
